@@ -589,6 +589,7 @@ export type TagSummary = {
     scan_interval_hours: number
     auto_write: boolean
     fingerprint: boolean
+    low_risk_auto_correct: boolean
     max_auto_write_per_run: number
     max_duration_delta_seconds: number
   }

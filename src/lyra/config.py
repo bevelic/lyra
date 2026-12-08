@@ -622,6 +622,7 @@ TAG_POLICY_FIELDS = (
     "scan_interval_hours",
     "auto_write",
     "fingerprint",
+    "low_risk_auto_correct",
     "max_auto_write_per_run",
     "max_duration_delta_seconds",
 )
@@ -661,7 +662,7 @@ def apply_tag_policy_values(cfg: Config, values: Mapping[str, Any]) -> TagPolicy
     for key, raw in values.items():
         if key not in TAG_POLICY_FIELDS:
             raise ValueError(f"未知设置项：{key}")
-        if key in ("auto_scan", "auto_write", "fingerprint"):
+        if key in ("auto_scan", "auto_write", "fingerprint", "low_risk_auto_correct"):
             if not isinstance(raw, bool):
                 raise ValueError(f"{key} 必须是布尔值")
             setattr(policy, key, raw)
@@ -931,11 +932,7 @@ _COVER_KEYS = {
     "auto_embed_sibling", "fetch_sources", "min_min_pixels", "auto_write",
 }
 _ORGANIZE_KEYS = {"mode", "template"}
-_TAG_KEYS = {
-    "auto_scan", "scan_interval_hours", "auto_write", "fingerprint",
-    "max_auto_write_per_run", "max_duration_delta_seconds",
-    "low_risk_auto_correct",
-}
+_TAG_KEYS = set(TAG_POLICY_FIELDS)
 _MATCHING_KEYS = {
     "max_duration_delta_seconds", "min_score_margin", "min_confidence",
     "auto_accept_within_seconds", "auto_accept_min_confidence",

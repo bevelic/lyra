@@ -958,6 +958,8 @@ def test_设置页保存标签策略并立即生效(api_env):
     assert current["scan_interval_hours"] == 24.0
 
     payload = {
+        **current,  # 设置页会把 GET 返回的整份策略提交回来。
+        "low_risk_auto_correct": False,
         "auto_scan": False,
         "scan_interval_hours": 6,
         "auto_write": False,
@@ -970,12 +972,16 @@ def test_设置页保存标签策略并立即生效(api_env):
     assert response.json()["policy"]["scan_interval_hours"] == 6.0
 
     summary = api_env.get("/api/v1/tags/summary").json()
+    assert summary["policy"]["low_risk_auto_correct"] is False
     assert summary["policy"]["auto_scan"] is False
     assert summary["policy"]["scan_interval_hours"] == 6.0
     assert summary["policy"]["max_auto_write_per_run"] == 50
 
     assert api_env.put(
         "/api/v1/settings/tags", json={**payload, "scan_interval_hours": 0}
+    ).status_code == 400
+    assert api_env.put(
+        "/api/v1/settings/tags", json={**payload, "low_risk_auto_correct": "false"}
     ).status_code == 400
     assert api_env.put(
         "/api/v1/settings/tags", json={**payload, "unknown": 1}
@@ -988,6 +994,7 @@ def test_标签设置写入后重启仍然生效(api_env):
     payload = {
         "auto_scan": True,
         "scan_interval_hours": 9,
+        "low_risk_auto_correct": False,
         "auto_write": False,
         "fingerprint": True,
         "max_auto_write_per_run": 120,
@@ -1003,6 +1010,7 @@ def test_标签设置写入后重启仍然生效(api_env):
         data = restarted.get("/api/v1/settings/tags").json()
     assert data["policy"]["scan_interval_hours"] == 9.0
     assert data["policy"]["auto_write"] is False
+    assert data["policy"]["low_risk_auto_correct"] is False
     assert cfg.policy.tags.scan_interval_hours == 9.0
 
 

@@ -140,6 +140,7 @@ function requireId(value: number): number {
   }
   return id
 }
+const putJson = (body: unknown): RequestInit => ({ method: 'PUT', body: JSON.stringify(body) })
 const del = (): RequestInit => ({ method: 'DELETE' })
 
 /* ------------------------------------------------------------------ 鉴权 */
@@ -564,19 +565,19 @@ export const api = {
     request<{ policy: CoverPolicySettings; revision: string }>('/api/v1/settings/cover'),
   updateCoverSettings: (policy: Partial<CoverPolicySettings>) =>
     request<{ ok: boolean; policy: CoverPolicySettings }>(
-      '/api/v1/settings/cover', json(policy),
+      '/api/v1/settings/cover', putJson(policy),
     ),
   dedupeSettings: () =>
     request<{ policy: DedupePolicySettings; revision: string }>('/api/v1/settings/dedupe'),
   updateDedupeSettings: (policy: Partial<DedupePolicySettings>) =>
     request<{ ok: boolean; policy: DedupePolicySettings }>(
-      '/api/v1/settings/dedupe', json(policy),
+      '/api/v1/settings/dedupe', putJson(policy),
     ),
   organizeSettings: () =>
     request<{ policy: OrganizePolicySettings; revision: string }>('/api/v1/settings/organize'),
   updateOrganizeSettings: (policy: Partial<OrganizePolicySettings>) =>
     request<{ ok: boolean; policy: OrganizePolicySettings }>(
-      '/api/v1/settings/organize', json(policy),
+      '/api/v1/settings/organize', putJson(policy),
     ),
   rootLabels: () =>
     request<{ roots: RootDisplay[]; labels: Record<string, string> }>(
@@ -584,11 +585,11 @@ export const api = {
     ),
   updateRootLabels: (labels: Record<string, string>) =>
     request<{ ok: boolean; labels: Record<string, string> }>(
-      '/api/v1/settings/roots', json({ labels }),
+      '/api/v1/settings/roots', putJson({ labels }),
     ),
   updateRootDisplay: (roots: { name: string; display_name: string; host_path: string }[]) =>
     request<{ ok: boolean; revision: string }>(
-      '/api/v1/settings/roots', json({ roots }),
+      '/api/v1/settings/roots', putJson({ roots }),
     ),
   addRoot: (root: {
     name: string; path: string; host_path?: string; display_name?: string; role?: string
@@ -600,14 +601,14 @@ export const api = {
     request<{ settings: LyricsSettings; revision: string }>('/api/v1/settings/lyrics'),
   updateLyricsSettings: (settings: Partial<LyricsSettings>) =>
     request<{ ok: boolean; settings: LyricsSettings }>(
-      '/api/v1/settings/lyrics', json(settings),
+      '/api/v1/settings/lyrics', putJson(settings),
     ),
   acoustidSettings: () =>
     request<{ enabled: boolean; has_key: boolean; masked: string; source: string }>(
       '/api/v1/settings/acoustid',
     ),
   updateAcoustidSettings: (payload: { api_key?: string; enabled?: boolean }) =>
-    request<{ ok: boolean; has_key: boolean }>('/api/v1/settings/acoustid', json(payload)),
+    request<{ ok: boolean; has_key: boolean }>('/api/v1/settings/acoustid', putJson(payload)),
   /** 歌词编辑器直写：只给 text，不给来源（来源+text 同给时服务端以来源为准）。 */
   saveLyricsText: (payload: {
     root?: string
