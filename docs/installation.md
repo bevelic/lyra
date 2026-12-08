@@ -132,7 +132,7 @@ docker compose exec lyra lyra status
 
 ## 从源码运行
 
-需要 Python 3.11 或更新版本，以及 Node.js 22 用于构建前端。
+需要 Python 3.11 或更新版本，以及 Node.js 22.22.2+（22.x）、24.15.0+（24.x）或 26 及以上，用于构建前端。
 
 ```bash
 python3 -m venv .venv

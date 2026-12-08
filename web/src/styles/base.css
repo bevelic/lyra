@@ -300,7 +300,7 @@ p {
   justify-content: flex-end;
 }
 
-.topbar-actions :deep(.el-button) {
+.topbar-actions .el-button {
   height: 30px;
 }
 

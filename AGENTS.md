@@ -5,7 +5,7 @@ Lyra 是自托管的音乐库维护工具：扫描本地曲库，补歌词/标�
 ## 常用命令
 
 ```bash
-# 依赖安装（Node 22+）
+# 依赖安装（Node 版本见 web/package.json 的 engines）
 python3 -m venv .venv
 ./.venv/bin/pip install -e ".[dev]"
 cd web && npm ci && npm run build && cd ..
