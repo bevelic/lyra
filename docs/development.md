@@ -3,7 +3,7 @@
 ## 环境
 
 - Python 3.11+
-- Node.js 22+
+- Node.js 22.22.2+（22.x）、24.15.0+（24.x）或 26 及以上
 - 可选：`fpcalc`（Chromaprint），用于指纹测试
 
 ```bash
