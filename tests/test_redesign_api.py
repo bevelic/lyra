@@ -52,6 +52,7 @@ from lyra.api import create_app
 from lyra.audit import audit_root
 from lyra.config import (
     Config,
+    DedupePolicy,
     PolicyConfig,
     ProvidersConfig,
     RootConfig,
@@ -389,6 +390,16 @@ def test_歌词设置翻译模式含布尔旧写法(env):
     assert got == "bilingual", "非法值不得改掉已生效的设置"
 
 
+def test_重复检测设置重启后仍然生效(env):
+    path = "/api/v1/settings/dedupe"
+    policy = env.get(path).json()["policy"]
+    policy["auto_clean_exact"] = False
+    assert env.put(path, json=policy).status_code == 200
+    env.cfg.policy.dedupe = DedupePolicy()
+    with TestClient(create_app(env.cfg)) as restarted:
+        assert restarted.get(path).json()["policy"] == policy
+
+
 def test_acoustid设置保存密钥并掩码显示(env, monkeypatch):
     monkeypatch.delenv("LYRA_ACOUSTID_API_KEY", raising=False)
 
@@ -404,6 +415,13 @@ def test_acoustid设置保存密钥并掩码显示(env, monkeypatch):
     assert d["has_key"] is True
     assert d["masked"] == "abcd…efgh", d
     assert d["source"] == "settings"
+
+    # 输入框留空时页面只发开关；不应清除先前保存的密钥。
+    r = env.put("/api/v1/settings/acoustid", json={"enabled": False})
+    assert r.status_code == 200, r.text
+    saved = env.get("/api/v1/settings/acoustid").json()
+    assert saved["enabled"] is False
+    assert saved["masked"] == d["masked"]
 
 
 # ---------------------------------------------------------------------------

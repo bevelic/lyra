@@ -557,6 +557,7 @@ def create_app(cfg: Config, *, store: StateStore | None = None) -> FastAPI:
         for meta_key, apply_fn in (
             ("settings.cover_policy", apply_cover_policy_values),
             ("settings.organize_policy", apply_organize_policy_values),
+            ("settings.dedupe_policy", apply_dedupe_policy_values),
             ("settings.lyrics_format", apply_lyrics_settings_values),
         ):
             try:
@@ -4105,16 +4106,17 @@ def create_app(cfg: Config, *, store: StateStore | None = None) -> FastAPI:
                 status_code=409,
                 detail="环境变量 LYRA_ACOUSTID_API_KEY 已设置且优先，无需在此保存",
             )
-        api_key = payload.get("api_key")
-        try:
-            apply_acoustid_key(cfg, api_key if isinstance(api_key, str) else "")
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-        state.set_meta("settings.acoustid_key", cfg.providers.acoustid.api_key)
-        state.set_meta(
-            "settings.acoustid_enabled", "1" if payload.get("enabled") else "0"
-        )
-        cfg.providers.acoustid.enabled = bool(payload.get("enabled"))
+        enabled = payload.get("enabled", cfg.providers.acoustid.enabled)
+        if not isinstance(enabled, bool):
+            raise HTTPException(status_code=400, detail="enabled 必须是布尔值")
+        if "api_key" in payload:
+            try:
+                apply_acoustid_key(cfg, payload["api_key"])
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
+            state.set_meta("settings.acoustid_key", cfg.providers.acoustid.api_key)
+        state.set_meta("settings.acoustid_enabled", "1" if enabled else "0")
+        cfg.providers.acoustid.enabled = enabled
         revision = str(time.time_ns())
         state.set_meta("settings.revision", revision)
         _invalidate_caches()
@@ -4290,16 +4292,7 @@ def create_app(cfg: Config, *, store: StateStore | None = None) -> FastAPI:
                 ),
                 "fingerprint_tool": FpcalcFingerprinter().available,
             },
-            "policy": {
-                "auto_scan": cfg.policy.tags.auto_scan,
-                "scan_interval_hours": cfg.policy.tags.scan_interval_hours,
-                "auto_write": cfg.policy.tags.auto_write,
-                "fingerprint": cfg.policy.tags.fingerprint,
-                "max_auto_write_per_run": cfg.policy.tags.max_auto_write_per_run,
-                "max_duration_delta_seconds": (
-                    cfg.policy.tags.max_duration_delta_seconds
-                ),
-            },
+            "policy": asdict(cfg.policy.tags),
         }
 
     @app.get("/api/v1/tags/proposals", dependencies=[Depends(require_auth)])
